@@ -3,7 +3,6 @@ import { prepareRequests } from "./core/dates.js";
 import { getFilteredRequests, getState, hasActiveFilters, setData, setStatus, setUI, subscribe } from "./core/store.js";
 import { initRouter, writeFiltersToHash } from "./core/router.js";
 import { renderMorningBrief } from "./components/MorningBrief.js";
-import { renderHighPriorityList } from "./components/HighPriorityList.js";
 import { renderAnomalyPanel } from "./components/AnomalyPanel.js";
 import { renderFilterBar } from "./components/FilterBar.js";
 import { renderKPIs } from "./components/KPICard.js";
@@ -17,11 +16,9 @@ import { formatNumber } from "./utils/format.js";
 
 const byId = id => document.getElementById(id);
 let loadVersion = 0;
-let activeView = "landing"; // "landing" | "dashboard"
-let vizTab = "borough";     // "borough" | "day" | "heatmap"
+let vizTab = "day"; // Default to Timeline ("Day Chart") as in reference screenshot
 
 function showView(viewName) {
-  activeView = viewName;
   const landing = byId("landing-view");
   const dash = byId("dashboard-view");
   if (landing) landing.hidden = viewName !== "landing";
@@ -31,11 +28,8 @@ function showView(viewName) {
 
 function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
-  const label = theme === "dark" ? "Light Mode" : "Dark Mode";
-  const sLabel = byId("sidebar-theme-label");
-  const lBtn = byId("landing-theme-btn");
-  if (sLabel) sLabel.textContent = label;
-  if (lBtn) lBtn.textContent = label;
+  const toggleBtn = byId("theme-toggle");
+  if (toggleBtn) toggleBtn.setAttribute("aria-pressed", String(theme === "light"));
   try {
     localStorage.setItem("uvlens-theme", theme);
   } catch {
@@ -46,29 +40,9 @@ function applyTheme(theme) {
 function initTheme() {
   let saved = null;
   try { saved = localStorage.getItem("uvlens-theme"); } catch { saved = null; }
-  const prefersDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
-  const initial = saved || (prefersDark ? "dark" : "light");
+  const initial = saved || "dark"; // Dark-teal command center default
   setUI({ theme: initial });
   applyTheme(initial);
-}
-
-function renderStatusLegend(visibleRows) {
-  const legend = byId("viz-legend");
-  if (!legend) return;
-  let open = 0, inProg = 0, assigned = 0, closed = 0;
-  for (const r of visibleRows) {
-    const s = r.status.toLowerCase();
-    if (s === "closed") closed++;
-    else if (s === "in progress") inProg++;
-    else if (s === "assigned") assigned++;
-    else open++;
-  }
-  legend.innerHTML = `
-    <span class="legend-dot-item"><span class="dot" style="background:var(--color-danger)"></span>${formatNumber(open)} Open/Pending</span>
-    <span class="legend-dot-item"><span class="dot" style="background:var(--color-warning)"></span>${formatNumber(inProg)} In Progress</span>
-    <span class="legend-dot-item"><span class="dot" style="background:var(--color-primary)"></span>${formatNumber(assigned)} Assigned</span>
-    <span class="legend-dot-item"><span class="dot" style="background:var(--color-success)"></span>${formatNumber(closed)} Closed</span>
-  `;
 }
 
 function updateLandingStats(requests) {
@@ -92,64 +66,45 @@ function renderAll(state) {
   const statusText = byId("status-text");
   if (state.statusError) {
     statusBar.style.display = "block";
-    statusBar.style.borderColor = "var(--color-danger)";
     statusText.style.color = "var(--color-danger)";
     statusText.textContent = state.statusMessage;
   } else {
     statusBar.style.display = "none";
   }
 
-  const days = [...new Set(state.requests.map(r => r.day).filter(Boolean))].sort();
-  const winEl = byId("dataset-window");
-  if (winEl && days.length) {
-    winEl.textContent = days.length === 1 ? days[0] : `${days[0]} → ${days[days.length - 1]}`;
-  }
-
-  // Right-hand Viz Tabs
   byId("vtab-borough").setAttribute("aria-selected", String(vizTab === "borough"));
   byId("vtab-day").setAttribute("aria-selected", String(vizTab === "day"));
   byId("vtab-heatmap").setAttribute("aria-selected", String(vizTab === "heatmap"));
 
-  const normToggle = byId("norm-toggle");
-  const compareBtn = byId("compare-mode-btn");
-  normToggle.style.display = vizTab === "borough" ? "inline-flex" : "none";
-  compareBtn.style.display = vizTab === "borough" ? "inline-flex" : "none";
+  const boroControls = byId("borough-controls");
+  if (boroControls) boroControls.style.display = vizTab === "borough" ? "flex" : "none";
 
   for (const btn of document.querySelectorAll("#norm-toggle button")) {
     btn.setAttribute("aria-pressed", String(btn.dataset.norm === state.ui.normMode));
   }
-  compareBtn.setAttribute("aria-pressed", String(state.ui.compareMode));
+  byId("compare-mode-btn").setAttribute("aria-pressed", String(state.ui.compareMode));
 
-  renderMorningBrief(byId("needs-attention"), visible);
+  renderMorningBrief(byId("morning-brief"), visible);
   renderKPIs(byId("kpi-grid"), visible);
-  renderHighPriorityList(byId("high-priority-card"), visible);
+  renderFilterBar(byId("filter-bar"));
   renderAnomalyPanel(byId("anomaly-panel"), state.requests);
-
-  const bellBadge = byId("alerts-bell-badge");
-  const anomalyVisible = !byId("anomaly-panel").hidden;
-  if (bellBadge) {
-    bellBadge.hidden = !anomalyVisible;
-    bellBadge.textContent = "!";
-  }
 
   const vizHost = byId("viz-host");
   const vizTitle = byId("viz-card-title");
   const vizSub = byId("viz-card-sub");
   if (vizTab === "borough") {
-    vizTitle.textContent = "Borough Breakdown";
+    vizTitle.textContent = "Requests by Borough";
     renderBoroughChart(vizHost, visible);
   } else if (vizTab === "day") {
-    vizTitle.textContent = "Requests by Day";
-    vizSub.textContent = "Volume bars + trend line (last 20 days) · click to filter";
+    vizTitle.textContent = "Day Chart (Last 20 Days)";
+    vizSub.textContent = "Requests & daily trend · click to filter";
     renderDayChart(vizHost, visible);
   } else {
     vizTitle.textContent = "Aging Heatmap";
-    vizSub.textContent = "Median open age (hours) by borough and problem";
+    vizSub.textContent = "Median open age (hours) by borough × problem";
     renderAgingHeatmap(vizHost, visible);
   }
-  renderStatusLegend(visible);
 
-  renderFilterBar(byId("filter-bar"));
   renderRequestTable(byId("request-table-host"), visible);
   renderCompareDrawer();
   writeFiltersToHash();
@@ -172,7 +127,7 @@ async function loadBundledSample() {
     if (!res.ok) throw new Error("Could not load bundled data/requests.csv.");
     const text = await res.text();
     if (!loadVersion) {
-      loadCsvText(text, "NYC Open Data · August 2026 sample");
+      loadCsvText(text, "Morning Operations Dashboard");
     }
   } catch (err) {
     if (!loadVersion) {
@@ -202,6 +157,7 @@ function bindEvents() {
   const launch = () => showView("dashboard");
   byId("landing-launch-btn")?.addEventListener("click", launch);
   byId("landing-launch-top")?.addEventListener("click", launch);
+  byId("back-to-landing")?.addEventListener("click", () => showView("landing"));
 
   byId("landing-upload")?.addEventListener("change", ev => {
     const file = ev.target.files[0];
@@ -220,10 +176,9 @@ function bindEvents() {
     setUI({ theme: next });
     applyTheme(next);
   };
-  byId("sidebar-theme-btn")?.addEventListener("click", toggleTheme);
+  byId("theme-toggle")?.addEventListener("click", toggleTheme);
   byId("landing-theme-btn")?.addEventListener("click", toggleTheme);
 
-  // Viz tabs
   byId("vtab-borough").addEventListener("click", () => { vizTab = "borough"; renderAll(getState()); });
   byId("vtab-day").addEventListener("click", () => { vizTab = "day"; renderAll(getState()); });
   byId("vtab-heatmap").addEventListener("click", () => { vizTab = "heatmap"; renderAll(getState()); });
@@ -235,65 +190,13 @@ function bindEvents() {
     setUI({ compareMode: !getState().ui.compareMode });
   });
 
-  byId("alerts-bell-btn")?.addEventListener("click", () => {
-    const panel = byId("anomaly-panel");
-    if (!panel.hidden) {
-      panel.scrollIntoView({ behavior: "smooth", block: "start" });
-      panel.querySelector("#toggle-anomalies")?.click();
-    } else {
-      byId("needs-attention").scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+  byId("open-compare-drawer")?.addEventListener("click", () => {
+    setUI({ compareDrawerOpen: true });
   });
 
-  // Mobile sidebar
-  byId("mobile-menu-btn")?.addEventListener("click", () => {
-    byId("sidebar").classList.toggle("open");
+  byId("export-csv")?.addEventListener("click", () => {
+    exportFilteredCSV(getFilteredRequests());
   });
-
-  // Sidebar navigation
-  for (const navBtn of document.querySelectorAll("[data-nav]")) {
-    navBtn.addEventListener("click", () => {
-      const target = navBtn.dataset.nav;
-      byId("sidebar").classList.remove("open");
-
-      if (target === "landing") {
-        showView("landing");
-        return;
-      }
-      if (target === "compare") {
-        setUI({ compareDrawerOpen: true });
-        return;
-      }
-      if (target === "export") {
-        exportFilteredCSV(getFilteredRequests());
-        return;
-      }
-
-      for (const b of document.querySelectorAll("[data-nav]")) b.classList.remove("is-active");
-      navBtn.classList.add("is-active");
-
-      if (target === "overview") {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else if (target === "boroughs") {
-        vizTab = "borough";
-        renderAll(getState());
-        byId("viz-card").scrollIntoView({ behavior: "smooth", block: "start" });
-      } else if (target === "analytics") {
-        vizTab = "day";
-        renderAll(getState());
-        byId("viz-card").scrollIntoView({ behavior: "smooth", block: "start" });
-      } else if (target === "heatmap") {
-        vizTab = "heatmap";
-        renderAll(getState());
-        byId("viz-card").scrollIntoView({ behavior: "smooth", block: "start" });
-      } else if (target === "reports") {
-        byId("request-table-panel").scrollIntoView({ behavior: "smooth", block: "start" });
-      } else if (target === "alerts") {
-        const panel = byId("anomaly-panel");
-        (!panel.hidden ? panel : byId("needs-attention")).scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    });
-  }
 
   window.addEventListener("keydown", ev => {
     if (ev.key === "Escape" && getState().ui.compareDrawerOpen) {
@@ -307,12 +210,7 @@ function bootstrap() {
   initRouter();
   bindEvents();
   subscribe(state => renderAll(state));
-  // If URL hash already has filters, jump straight into Operations Center
-  if (hasActiveFilters()) {
-    showView("dashboard");
-  } else {
-    showView("landing");
-  }
+  showView(hasActiveFilters() ? "dashboard" : "landing");
   renderAll(getState());
   loadBundledSample();
 }

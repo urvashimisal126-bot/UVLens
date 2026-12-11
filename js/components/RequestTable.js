@@ -1,14 +1,14 @@
 import { getState, setUI } from "../core/store.js";
-import { formatAgeCompact, formatHours, formatNumber, titleCase } from "../utils/format.js";
+import { formatAgeCompact, formatHours, titleCase } from "../utils/format.js";
 
 const COLUMNS = [
-  { key: "id", label: "ID" },
+  { key: "id", label: "Request ID" },
   { key: "createdStamp", label: "Created" },
   { key: "problem", label: "Problem" },
   { key: "borough", label: "Borough" },
   { key: "agency", label: "Agency" },
   { key: "status", label: "Status" },
-  { key: "elapsedHours", label: "Close / Age" },
+  { key: "elapsedHours", label: "Close Time" },
 ];
 
 function getSortValue(row, field) {
@@ -43,14 +43,18 @@ export function renderRequestTable(container, visibleRows) {
   const pageRows = sorted.slice(start, start + pageSize);
 
   const pageLabel = document.getElementById("page-label");
-  const summaryEl = document.getElementById("table-summary");
+  const prevBtn = document.getElementById("hdr-prev");
+  const nextBtn = document.getElementById("hdr-next");
   if (pageLabel) {
-    pageLabel.textContent = sorted.length
-      ? `${formatNumber(start + 1)}–${formatNumber(Math.min(sorted.length, start + pageSize))} of ${formatNumber(sorted.length)}`
-      : "0 requests";
+    pageLabel.textContent = `Page ${currentPage + 1} of ${totalPages}`;
   }
-  if (summaryEl) {
-    summaryEl.textContent = `${formatNumber(sorted.length)} matching request${sorted.length === 1 ? "" : "s"}`;
+  if (prevBtn) {
+    prevBtn.disabled = currentPage === 0;
+    prevBtn.onclick = () => setUI({ page: Math.max(0, currentPage - 1) });
+  }
+  if (nextBtn) {
+    nextBtn.disabled = currentPage >= totalPages - 1;
+    nextBtn.onclick = () => setUI({ page: Math.min(totalPages - 1, currentPage + 1) });
   }
 
   const scrollWrap = document.createElement("div");
@@ -104,22 +108,17 @@ export function renderRequestTable(container, visibleRows) {
   } else {
     for (const r of pageRows) {
       const isOverdue = r.isOpen && r.openAgeHours !== null && r.openAgeHours > 48;
+      const sLower = r.status.toLowerCase();
       const tr = document.createElement("tr");
-      tr.className = isOverdue
-        ? "row-overdue"
-        : r.isOpen
-        ? "row-open"
-        : "row-closed";
-      if (highlightedId && r.id === highlightedId) {
-        tr.classList.add("row-highlighted");
-      }
+      if (isOverdue) tr.classList.add("row-overdue");
+      if (highlightedId && r.id === highlightedId) tr.classList.add("row-highlighted");
 
-      const statusBadge = isOverdue
-        ? `<span class="status-badge overdue"><span class="pulse-dot" aria-hidden="true"></span>${r.status}</span>`
-        : r.isOpen
-        ? `<span class="status-badge open">${r.status}</span>`
-        : `<span class="status-badge closed">${r.status}</span>`;
+      let badgeCls = "open";
+      if (!r.isOpen) badgeCls = "closed";
+      else if (isOverdue) badgeCls = "overdue";
+      else if (sLower === "in progress") badgeCls = "progress";
 
+      const statusBadge = `<span class="status-badge ${badgeCls}">${r.status}</span>`;
       const timeCell = r.isOpen
         ? `Open ${formatAgeCompact(r.openAgeHours)}`
         : formatHours(r.elapsedHours);
@@ -138,24 +137,5 @@ export function renderRequestTable(container, visibleRows) {
   }
   table.append(tbody);
   scrollWrap.append(table);
-
-  const pager = document.createElement("nav");
-  pager.className = "pager";
-  pager.setAttribute("aria-label", "Request table pagination");
-  pager.innerHTML = `
-    <span class="panel-subtitle">Page ${currentPage + 1} of ${totalPages}</span>
-    <div class="pager-controls">
-      <button id="pager-prev" type="button" class="btn btn-sm" ${currentPage === 0 ? "disabled" : ""}>Previous</button>
-      <button id="pager-next" type="button" class="btn btn-sm" ${currentPage >= totalPages - 1 ? "disabled" : ""}>Next</button>
-    </div>
-  `;
-
-  pager.querySelector("#pager-prev").addEventListener("click", () => {
-    setUI({ page: Math.max(0, currentPage - 1) });
-  });
-  pager.querySelector("#pager-next").addEventListener("click", () => {
-    setUI({ page: Math.min(totalPages - 1, currentPage + 1) });
-  });
-
-  container.replaceChildren(scrollWrap, pager);
+  container.replaceChildren(scrollWrap);
 }

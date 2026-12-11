@@ -1,5 +1,5 @@
 import { BOROUGH_META, distinctValues } from "../utils/stats.js";
-import { formatNumber, titleCase } from "../utils/format.js";
+import { titleCase } from "../utils/format.js";
 import { getState, hasActiveFilters, resetFilters, setFilters } from "../core/store.js";
 
 export function parseNaturalQuery(rawQuery, allProblems) {
@@ -40,7 +40,7 @@ export function parseNaturalQuery(rawQuery, allProblems) {
     const stopWords = new Set([
       "in", "the", "a", "an", "of", "for", "with", "requests", "request", "complaints", "complaint",
       "open", "closed", "unresolved", "older", "than", "days", "day", "hours", "hour", "overdue",
-      "brooklyn", "queens", "manhattan", "bronx", "staten", "island", "aug", "august",
+      "brooklyn", "queens", "manhattan", "bronx", "staten", "island", "aug", "august", "ask",
     ]);
     const tokens = q.split(/[^a-z0-9/]+/).filter(t => t.length >= 3 && !stopWords.has(t) && !/^\d+$/.test(t));
     if (tokens.length) {
@@ -63,49 +63,31 @@ export function renderFilterBar(container) {
   const boroughs = distinctValues(requests, "borough");
   const problems = distinctValues(requests, "problem");
 
-  const openTotal = requests.filter(r => r.isOpen).length;
-  const closedTotal = requests.length - openTotal;
-  const overdueTotal = requests.filter(r => r.isOpen && r.openAgeHours !== null && r.openAgeHours > 48).length;
-
   container.innerHTML = `
-    <div class="panel-header">
-      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
-        <h2 class="panel-title">Recent reports</h2>
-        <div class="report-tabs" role="tablist" aria-label="Quick status filter">
-          <button type="button" class="report-tab ${!filters.status && filters.minAgeHours === null ? "is-active" : ""}" data-qstatus="all">
-            All <span class="cnt-pill">${formatNumber(requests.length)}</span>
-          </button>
-          <button type="button" class="report-tab ${filters.status === "open" && filters.minAgeHours === null ? "is-active" : ""}" data-qstatus="open">
-            Open <span class="cnt-pill">${formatNumber(openTotal)}</span>
-          </button>
-          <button type="button" class="report-tab ${filters.status === "open" && filters.minAgeHours === 48 ? "is-active" : ""}" data-qstatus="overdue">
-            Overdue &gt;48h <span class="cnt-pill">${formatNumber(overdueTotal)}</span>
-          </button>
-          <button type="button" class="report-tab ${filters.status === "closed" ? "is-active" : ""}" data-qstatus="closed">
-            Resolved <span class="cnt-pill">${formatNumber(closedTotal)}</span>
-          </button>
-        </div>
-      </div>
-      <span id="page-label" class="mono" style="font-size:12px; color:var(--text-muted);"></span>
-    </div>
-
-    <div class="filter-controls-row">
+    <div class="filter-bar">
       <select id="filter-borough" class="select-input" aria-label="Filter by borough">
-        <option value="">All boroughs</option>
+        <option value="">Borough</option>
       </select>
       <select id="filter-problem" class="select-input" aria-label="Filter by problem">
-        <option value="">All problems</option>
+        <option value="">Problem</option>
       </select>
-      <input id="nl-query" type="search" class="text-input" placeholder="Ask a question… e.g. 'noise in brooklyn' or 'open older than 2 days'" aria-label="Natural language filter">
-      <button id="nl-apply" type="button" class="btn btn-primary">Filter</button>
-      <button id="clear-filters" type="button" class="btn">Clear</button>
+      <select id="filter-status" class="select-input" aria-label="Filter by status">
+        <option value="">Status</option>
+        <option value="open">Open / Active</option>
+        <option value="closed">Closed</option>
+      </select>
+      <div class="nl-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="nl-query" type="search" class="text-input" placeholder="Ask: open noise in Brooklyn >2 days" aria-label="Natural language filter">
+      </div>
+      <button id="clear-filters" type="button" class="btn btn-outline-teal">Clear filters</button>
     </div>
-
     <div id="active-filters" class="active-filters" aria-live="polite"></div>
   `;
 
   const boroSel = container.querySelector("#filter-borough");
   const probSel = container.querySelector("#filter-problem");
+  const statSel = container.querySelector("#filter-status");
   const nlInput = container.querySelector("#nl-query");
   const clearBtn = container.querySelector("#clear-filters");
   const pillsHost = container.querySelector("#active-filters");
@@ -115,47 +97,35 @@ export function renderFilterBar(container) {
 
   boroSel.value = filters.borough;
   probSel.value = filters.problem;
+  statSel.value = filters.status;
   nlInput.value = filters.nlQuery;
   clearBtn.disabled = !hasActiveFilters(filters);
 
   boroSel.addEventListener("change", () => setFilters({ borough: boroSel.value }));
   probSel.addEventListener("change", () => setFilters({ problem: probSel.value, problemContains: "" }));
+  statSel.addEventListener("change", () => setFilters({ status: statSel.value }));
 
-  for (const btn of container.querySelectorAll("[data-qstatus]")) {
-    btn.addEventListener("click", () => {
-      const mode = btn.dataset.qstatus;
-      if (mode === "all") setFilters({ status: "", minAgeHours: null });
-      else if (mode === "open") setFilters({ status: "open", minAgeHours: null });
-      else if (mode === "overdue") setFilters({ status: "open", minAgeHours: 48 });
-      else if (mode === "closed") setFilters({ status: "closed", minAgeHours: null });
-    });
-  }
-
-  const applyNL = () => {
-    const val = nlInput.value.trim();
-    if (!val) {
-      setFilters({ nlQuery: "", problemContains: "" });
-      return;
-    }
-    const parsed = parseNaturalQuery(val, problems);
-    setFilters({
-      borough: parsed.borough ?? "",
-      problem: parsed.problem ?? "",
-      problemContains: parsed.problemContains ?? "",
-      status: parsed.status ?? "",
-      minAgeHours: parsed.minAgeHours ?? null,
-      day: parsed.day ?? "",
-      nlQuery: parsed.nlQuery ?? val,
-    });
-  };
-
-  container.querySelector("#nl-apply").addEventListener("click", applyNL);
   nlInput.addEventListener("keydown", ev => {
     if (ev.key === "Enter") {
       ev.preventDefault();
-      applyNL();
+      const val = nlInput.value.trim();
+      if (!val) {
+        setFilters({ nlQuery: "", problemContains: "" });
+        return;
+      }
+      const parsed = parseNaturalQuery(val, problems);
+      setFilters({
+        borough: parsed.borough ?? "",
+        problem: parsed.problem ?? "",
+        problemContains: parsed.problemContains ?? "",
+        status: parsed.status ?? "",
+        minAgeHours: parsed.minAgeHours ?? null,
+        day: parsed.day ?? "",
+        nlQuery: parsed.nlQuery ?? val,
+      });
     }
   });
+
   clearBtn.addEventListener("click", () => resetFilters());
 
   const pills = [];
