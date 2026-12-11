@@ -3,198 +3,323 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NYC 311 Ops — Morning Operations Dashboard</title>
-  <meta name="description" content="NYC 311 Morning Operations Dashboard for triaging service requests, aging backlogs, and borough comparisons.">
+  <title>UVLens — NYC 311 Operations Platform</title>
+  <meta name="description" content="NYC 311 Morning Operations Platform with interactive Leaflet map, aging heatmap, anomaly alerts, and AI analyst copilot.">
   <link rel="preload" href="data/requests.csv" as="fetch" crossorigin>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/themes.css">
   <link rel="stylesheet" href="styles/layout.css">
   <link rel="stylesheet" href="styles/components.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js" crossorigin="" defer></script>
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <!-- ==================== LANDING PAGE ==================== -->
-  <div id="landing-view" class="landing-shell">
-    <header class="landing-nav">
-      <div class="brand-lockup">
-        <span class="nyc-mark">NYC</span>
+  <!-- ==================== LANDING PAGE (HYDROSENSE STRUCTURE) ==================== -->
+  <div id="landing-view" class="hs-landing">
+    <nav class="hs-nav" aria-label="Landing navigation">
+      <div class="hs-nav-inner">
+        <div style="display:flex; align-items:center; gap:10px; font-weight:800; font-size:16px;">
+          <span style="width:28px; height:28px; border-radius:8px; background:var(--color-primary); color:#fff; display:grid; place-items:center; font-size:13px;">UV</span>
+          <span>UVLens</span>
+        </div>
+        <div class="hs-links">
+          <a href="#hs-challenge">Challenge</a>
+          <a href="#hs-workflow">How It Works</a>
+          <a href="#hs-features">Features</a>
+          <a href="#hs-architecture">Architecture</a>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="pill pill-green" id="lstat-pill">● 8,000 ROWS</span>
+          <button id="landing-launch-top" type="button" class="btn btn-primary btn-sm">Open Dashboard</button>
+        </div>
+      </div>
+    </nav>
+
+    <section class="hs-hero">
+      <div class="hs-hero-inner">
         <div>
-          <div class="brand-title">NYC 311 Ops</div>
-          <div class="brand-sub">Morning Operations Dashboard</div>
-        </div>
-      </div>
-      <div class="header-actions">
-        <button id="landing-theme-btn" type="button" class="theme-switch" aria-label="Toggle light/dark mode">
-          <span>Theme</span>
-          <span class="switch-track"><span class="switch-thumb"></span></span>
-        </button>
-        <button id="landing-launch-top" type="button" class="btn btn-primary">Launch Dashboard</button>
-      </div>
-    </header>
-
-    <main class="landing-hero">
-      <section>
-        <span class="landing-badge">NYC Open Data · Morning Triage Workflow</span>
-        <h1 class="landing-title">Decide where to look first in 30 seconds.</h1>
-        <p class="landing-subtitle">
-          A zero-dependency operations command center for 311 service-request exports. Surface aging backlogs, compare boroughs per-capita or per-sq-mile, and trace overnight spikes directly to individual records.
-        </p>
-        <div class="landing-cta-row">
-          <button id="landing-launch-btn" type="button" class="btn btn-primary" style="padding: 10px 20px; font-size: 13px;">
-            Open Dashboard
-          </button>
-          <label class="btn btn-outline-teal file-button" style="padding: 10px 18px; font-size: 13px;">
-            Upload CSV
-            <input id="landing-upload" type="file" accept=".csv,text/csv" aria-label="Upload CSV file">
-          </label>
-        </div>
-
-        <div id="landing-drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Drag and drop 311 CSV file here or click to upload">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-            <strong>Drag &amp; drop 311 CSV here</strong>
-            <span class="panel-subtitle" style="margin:0;">Client-side only • Max 500k rows</span>
-          </div>
-          <p class="panel-subtitle" style="margin-top:6px;">
-            Required columns: Unique Key, Created Date, Closed Date, Agency, Problem, Borough, Status
+          <h1>Triage 311 in seconds.<br><span>Act before backlogs grow.</span></h1>
+          <p>
+            Morning-shift intelligence for NYC 311 service requests. Surface aging cases (&gt;48h), inspect interactive Leaflet heatmaps, compare boroughs fairly, and hand off findings in 30 seconds.
           </p>
-          <div id="landing-drop-error" class="drop-zone-error" hidden></div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button id="landing-launch-btn" type="button" class="btn btn-primary" style="padding:10px 18px; font-size:13px;">
+              Open Dashboard →
+            </button>
+            <label class="btn btn-ghost-dark file-button" style="padding:10px 18px; font-size:13px;">
+              Upload CSV
+              <input id="landing-upload" type="file" accept=".csv,text/csv" aria-label="Upload 311 CSV">
+            </label>
+          </div>
+          <div id="landing-drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Drag and drop 311 CSV here">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong>Drag &amp; drop 311 CSV here</strong>
+              <span style="font-size:11px; color:#94A3B8;">Client-side only • Zero server upload</span>
+            </div>
+            <div style="font-size:11px; color:#94A3B8; margin-top:4px;">
+              Columns: Unique Key, Created Date, Closed Date, Agency, Problem, Borough, Status
+            </div>
+            <div id="landing-drop-error" class="drop-zone-error" hidden></div>
+          </div>
         </div>
-        <div class="landing-stats">
-          <div class="landing-stat-box">
-            <span class="landing-stat-val" id="lstat-total">8,000</span>
-            <span class="landing-stat-lbl">Bundled 311 records</span>
-          </div>
-          <div class="landing-stat-box">
-            <span class="landing-stat-val" id="lstat-open">296</span>
-            <span class="landing-stat-lbl">Active open cases</span>
-          </div>
-          <div class="landing-stat-box">
-            <span class="landing-stat-val" id="lstat-overdue">275</span>
-            <span class="landing-stat-lbl">Overdue &gt;48 hours</span>
-          </div>
-        </div>
-      </section>
 
-      <aside class="landing-preview-card" aria-label="Dashboard capabilities">
-        <h2 class="panel-title">Morning Analyst Capabilities</h2>
-        <div class="landing-feature-item">
-          <div class="landing-feature-icon">⚡</div>
-          <div>
-            <strong style="font-size:13px;">Morning Brief &amp; Anomaly Alerts</strong>
-            <p class="panel-subtitle">Auto-computed headline + 3 clickable insight chips for trend spikes, &gt;48h aging alerts, and daily clusters.</p>
+        <div class="panel" style="background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.16); color:#fff;">
+          <div class="panel-header">
+            <span class="panel-title" style="color:#fff;">Live Extract Snapshot</span>
+            <span class="pill pill-cyan">NYC Open Data</span>
           </div>
-        </div>
-        <div class="landing-feature-item">
-          <div class="landing-feature-icon">⊞</div>
-          <div>
-            <strong style="font-size:13px;">Boroughs, Timeline &amp; Aging Heatmap</strong>
-            <p class="panel-subtitle">Switch seamlessly between per-capita borough bars, a 20-day line+bar timeline, and a median-age open request heatmap.</p>
+          <div class="tile-grid-6" style="grid-template-columns:repeat(3,1fr);">
+            <div class="ice-tile" style="background:rgba(255,255,255,0.08);">
+              <div class="ice-tile-lbl" style="color:#94A3B8;">Records</div>
+              <div class="ice-tile-val" id="lstat-total" style="color:#fff;">8,000</div>
+            </div>
+            <div class="ice-tile" style="background:rgba(255,255,255,0.08);">
+              <div class="ice-tile-lbl" style="color:#94A3B8;">Open</div>
+              <div class="ice-tile-val" id="lstat-open" style="color:#22D3EE;">296</div>
+            </div>
+            <div class="ice-tile" style="background:rgba(255,255,255,0.08);">
+              <div class="ice-tile-lbl" style="color:#94A3B8;">Overdue &gt;48h</div>
+              <div class="ice-tile-val" id="lstat-overdue" style="color:#FCA5A5;">275</div>
+            </div>
           </div>
+          <p style="margin:12px 0 0; font-size:12px; color:#CBD5E1;">
+            Includes 4-day August 2026 sample across all 5 NYC boroughs with precomputed SLA aging and z-score anomaly detection.
+          </p>
         </div>
-        <div class="landing-feature-item">
-          <div class="landing-feature-icon">⇄</div>
-          <div>
-            <strong style="font-size:13px;">Try Another Extract Diff</strong>
-            <p class="panel-subtitle">Compare baseline vs current CSV extracts to isolate New, Closed, Aged (&gt;24h), and Reopened requests.</p>
-          </div>
-        </div>
-      </aside>
-    </main>
+      </div>
+    </section>
+
+    <section id="hs-challenge" class="hs-section">
+      <h2 class="hs-section-title">The Challenge</h2>
+      <div class="hs-grid-3">
+        <article class="panel">
+          <h3 class="panel-title">Aging Cases Hidden</h3>
+          <p class="panel-subtitle">High-volume boroughs mask unresolved requests sitting open past the 48-hour SLA window.</p>
+        </article>
+        <article class="panel">
+          <h3 class="panel-title">Unfair Borough Totals</h3>
+          <p class="panel-subtitle">Raw request counts favor smaller boroughs unless normalized per 100k residents or per sq mile.</p>
+        </article>
+        <article class="panel">
+          <h3 class="panel-title">Overnight Spikes</h3>
+          <p class="panel-subtitle">Analysts need immediate statistical anomaly flags with traceable records for shift handoff.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="hs-workflow" class="hs-section" style="padding-top:0;">
+      <h2 class="hs-section-title">How UVLens Works</h2>
+      <div class="panel hs-flow">
+        <div class="hs-step-node"><div class="hs-step-circle">1</div><span>Load CSV</span></div>
+        <span>→</span>
+        <div class="hs-step-node"><div class="hs-step-circle">2</div><span>Parse &amp; Age</span></div>
+        <span>→</span>
+        <div class="hs-step-node"><div class="hs-step-circle">3</div><span>Morning Brief</span></div>
+        <span>→</span>
+        <div class="hs-step-node"><div class="hs-step-circle">4</div><span>Filter &amp; Query</span></div>
+        <span>→</span>
+        <div class="hs-step-node"><div class="hs-step-circle">5</div><span>Leaflet &amp; Heatmap</span></div>
+        <span>→</span>
+        <div class="hs-step-node"><div class="hs-step-circle">6</div><span>Handoff</span></div>
+      </div>
+    </section>
+
+    <section id="hs-features" class="hs-section" style="padding-top:0;">
+      <h2 class="hs-section-title">Key Features</h2>
+      <div class="hs-grid-4">
+        <article class="panel"><h3 class="panel-title">Morning Brief</h3><p class="panel-subtitle">Headline + 3 clickable chips for spikes, aging alerts, and clusters.</p></article>
+        <article class="panel"><h3 class="panel-title">Leaflet Map &amp; Heat</h3><p class="panel-subtitle">Interactive NYC borough clusters, heat layer, and overdue markers.</p></article>
+        <article class="panel"><h3 class="panel-title">Aging Matrix</h3><p class="panel-subtitle">Borough × Problem median open age grid with percentile tooltips.</p></article>
+        <article class="panel"><h3 class="panel-title">Fair Normalization</h3><p class="panel-subtitle">Compare boroughs by raw count, per 100k residents, or per sq mile.</p></article>
+        <article class="panel"><h3 class="panel-title">Anomaly Detection</h3><p class="panel-subtitle">Flags &gt;2σ spikes on the latest day with operational hints.</p></article>
+        <article class="panel"><h3 class="panel-title">Natural Language</h3><p class="panel-subtitle">Rule-based filter parser: “open noise in brooklyn &gt;2 days”.</p></article>
+        <article class="panel"><h3 class="panel-title">Extract Diff</h3><p class="panel-subtitle">Compare Baseline vs Current CSV for New, Closed, Aged, Reopened.</p></article>
+        <article class="panel"><h3 class="panel-title">AI Analyst Copilot</h3><p class="panel-subtitle">Optional Gemini-powered shift assistant with sessionStorage key.</p></article>
+      </div>
+    </section>
+
+    <section id="hs-architecture" class="hs-section" style="padding-top:0;">
+      <h2 class="hs-section-title">Our Architecture</h2>
+      <div class="hs-arch-grid">
+        <div class="hs-arch-card" style="background:var(--color-primary-light); color:var(--text-primary);">RFC-4180 CSV<br><span style="font-weight:400;">Client Parser</span></div>
+        <div class="hs-arch-card" style="background:#0E7490; color:#fff;">Date &amp; SLA Engine<br><span style="font-weight:400;">US/ISO + Aging</span></div>
+        <div class="hs-arch-card" style="background:#0891B2; color:#fff;">Reactive Store<br><span style="font-weight:400;">URL Hash Sync</span></div>
+        <div class="hs-arch-card" style="background:var(--color-primary-soft); color:var(--text-primary);">Leaflet + SVG<br><span style="font-weight:400;">Map, Heat &amp; Charts</span></div>
+        <div class="hs-arch-card" style="background:#091E2A; color:#fff;">Copilot &amp; Diff<br><span style="font-weight:400;">Triage &amp; Handoff</span></div>
+      </div>
+    </section>
+
+    <footer class="hs-footer">
+      <div class="hs-footer-inner">
+        <strong>UVLens · NYC 311 Operations Platform</strong>
+        <span>Client-side only • Built for Morning Operations Analysts</span>
+      </div>
+    </footer>
   </div>
 
-  <!-- ==================== DASHBOARD VIEW ==================== -->
-  <div id="dashboard-view" hidden>
-    <header class="masthead">
-      <div class="wrap header-row">
-        <div class="brand-lockup">
-          <span class="nyc-mark">NYC</span>
-          <div>
-            <h1 class="brand-title">NYC 311 Ops</h1>
-            <p id="source-name" class="brand-sub">Morning Operations Dashboard</p>
-          </div>
+  <!-- ==================== DASHBOARD SHELL (HYDROSENSE SIDEBAR + TOPBAR) ==================== -->
+  <div id="dashboard-view" class="app-shell" hidden>
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div>
+        <div class="sidebar-brand" id="sidebar-home-logo" title="Back to Landing Page">
+          <span style="width:28px; height:28px; border-radius:8px; background:#0891B2; color:#fff; display:grid; place-items:center; font-size:12px; font-weight:800;">UV</span>
+          <span>UVLens</span>
         </div>
-        <div class="header-actions">
-          <button id="open-copilot" type="button" class="btn btn-sm btn-outline-teal" title="Open AI Analyst Copilot (Ctrl/Cmd+K)">AI Copilot (⌘K)</button>
-          <button id="open-compare-drawer" type="button" class="btn btn-sm">Compare Extracts</button>
-          <button id="export-csv" type="button" class="btn btn-sm">Export CSV</button>
-          <label for="upload" class="btn btn-outline-teal file-button">
+        <nav class="sidebar-nav">
+          <button type="button" class="nav-item is-active" data-section="overview">Overview</button>
+          <button type="button" class="nav-item" data-section="alerts">Alerts</button>
+          <button type="button" class="nav-item" data-section="map">Map &amp; Heatmap</button>
+          <button type="button" class="nav-item" data-section="reports">Reports &amp; Log</button>
+          <button type="button" class="nav-item" data-action="compare">Compare Extracts</button>
+          <button type="button" class="nav-item" data-action="copilot">AI Copilot (⌘K)</button>
+          <button type="button" class="nav-item" id="sidebar-theme-btn">Dark / Light</button>
+          <button type="button" class="nav-item" data-action="landing">Landing Page</button>
+        </nav>
+      </div>
+      <div class="sidebar-foot">
+        NYC 311 Ops Platform<br>
+        Client-Side Static Build
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button id="mobile-menu-btn" type="button" class="btn btn-sm mobile-menu-btn">Menu</button>
+          <div class="breadcrumb">Dashboard &gt; <strong id="breadcrumb-page">Overview</strong></div>
+        </div>
+        <div class="topbar-right">
+          <span class="pill pill-green" id="top-status-pill">● ACTIVE</span>
+          <div class="legend-inline">
+            <span><span class="dot" style="background:var(--color-danger)"></span> Overdue</span>
+            <span><span class="dot" style="background:var(--color-warning)"></span> Spike</span>
+            <span><span class="dot" style="background:var(--color-info)"></span> Open</span>
+          </div>
+          <label for="upload" class="btn btn-sm file-button">
             Open CSV
             <input id="upload" type="file" accept=".csv,text/csv" aria-label="Open CSV file">
           </label>
-          <button id="back-to-landing" type="button" class="btn btn-sm" title="Return to Landing Page">Home</button>
-          <button id="theme-toggle" type="button" class="theme-switch" aria-label="Toggle light/dark mode" aria-pressed="false">
-            <span class="switch-track"><span class="switch-thumb"></span></span>
-          </button>
+          <button id="export-csv" type="button" class="btn btn-sm btn-primary">Export CSV</button>
+          <div class="avatar-circle" title="Operations Analyst">OA</div>
         </div>
-      </div>
-    </header>
+      </header>
 
-    <main id="main-content" class="wrap main-content">
-      <div id="status-bar" class="panel" style="padding: 8px 14px; display:none;" role="status" aria-live="polite">
-        <span id="status-text"></span>
-      </div>
+      <main id="main-content" class="main-canvas">
+        <div id="status-bar" class="panel" style="padding:8px 14px; display:none;" role="status" aria-live="polite">
+          <span id="status-text"></span>
+        </div>
 
-      <!-- 1. Morning Brief Banner -->
-      <section id="morning-brief" class="brief-banner" aria-label="Morning Brief"></section>
+        <!-- SECTION: OVERVIEW -->
+        <div id="sec-overview" style="display:flex; flex-direction:column; gap:16px;">
+          <section id="morning-brief" class="brief-banner" aria-label="Morning Brief"></section>
+          <section id="kpi-grid" class="kpi-grid-4" aria-label="Key Metrics"></section>
 
-      <!-- 2. 4-Column KPI Strip -->
-      <section id="kpi-grid" class="kpi-grid-4" aria-label="Key Performance Indicators"></section>
+          <section class="split-2">
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">NYC Live Map Preview</h2>
+                  <p class="panel-subtitle">Click a borough or switch to full Map &amp; Heatmap view</p>
+                </div>
+                <button id="ov-open-map" type="button" class="btn btn-sm">Full Map →</button>
+              </div>
+              <div id="overview-mini-map" class="leaflet-mini"></div>
+            </article>
 
-      <!-- 3. Full-width Filter Bar -->
-      <section id="filter-bar" aria-label="Request filters"></section>
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title" id="ov-viz-title">Requests by Day</h2>
+                  <p class="panel-subtitle" id="ov-viz-sub">Volume + trend · click to filter</p>
+                </div>
+                <div class="segmented" role="tablist" aria-label="Overview chart toggle">
+                  <button id="ov-tab-day" type="button" role="tab" aria-selected="true">Timeline</button>
+                  <button id="ov-tab-boro" type="button" role="tab" aria-selected="false">Boroughs</button>
+                  <button id="ov-tab-heat" type="button" role="tab" aria-selected="false">Aging</button>
+                </div>
+              </div>
+              <div id="ov-viz-host" class="chart-host"></div>
+            </article>
+          </section>
+        </div>
 
-      <!-- 4. Bottom 2-Column Split: Tabbed Viz + Request Log -->
-      <section class="bottom-split">
-        <article class="panel" aria-label="Visualizations">
-          <div class="viz-tabs-row">
-            <div class="pill-tabs" role="tablist" aria-label="Visualization tabs">
-              <button id="vtab-borough" type="button" class="pill-tab" role="tab" aria-selected="false">Boroughs</button>
-              <button id="vtab-day" type="button" class="pill-tab" role="tab" aria-selected="true">Timeline</button>
-              <button id="vtab-heatmap" type="button" class="pill-tab" role="tab" aria-selected="false">Aging</button>
-              <button id="vtab-problems" type="button" class="pill-tab" role="tab" aria-selected="false">Problems</button>
+        <!-- SECTION: ALERTS (HYDROSENSE IMAGE 2 STYLE) -->
+        <div id="sec-alerts" style="display:none; flex-direction:column; gap:16px;">
+          <div id="alerts-detail-host"></div>
+          <section id="anomaly-panel" class="panel" aria-label="Statistical Anomalies"></section>
+        </div>
+
+        <!-- SECTION: MAP & HEATMAP (HYDROSENSE IMAGE 3 STYLE) -->
+        <div id="sec-map" style="display:none; flex-direction:column; gap:16px;">
+          <div class="panel-header" style="margin-bottom:0;">
+            <div>
+              <h1 class="panel-title" style="font-size:18px;">NYC 311 Sensor &amp; Request Map</h1>
+              <p class="panel-subtitle">Interactive Leaflet map with density heatmap, overdue markers, and borough inspector</p>
             </div>
-            <div class="header-actions" id="day-controls" style="display:none;">
-              <div id="day-mode-toggle" class="segmented" role="group" aria-label="Timeline style">
-                <button type="button" data-daymode="both" aria-pressed="true">Both</button>
-                <button type="button" data-daymode="bars" aria-pressed="false">Bars</button>
-                <button type="button" data-daymode="line" aria-pressed="false">Line</button>
+            <div class="segmented" role="group" aria-label="Map layers">
+              <button type="button" class="map-layer-btn" data-mlayer="clusters" aria-pressed="true">Borough Clusters</button>
+              <button type="button" class="map-layer-btn" data-mlayer="heat" aria-pressed="false">Heatmap</button>
+              <button type="button" class="map-layer-btn" data-mlayer="overdue" aria-pressed="false">Overdue &gt;48h</button>
+            </div>
+          </div>
+
+          <section class="map-split">
+            <article class="panel" style="padding:12px;">
+              <div id="main-leaflet-map" class="leaflet-host"></div>
+            </article>
+            <aside id="map-inspector" class="panel" aria-label="Borough Inspector"></aside>
+          </section>
+        </div>
+
+        <!-- SECTION: REPORTS & REQUEST LOG -->
+        <div id="sec-reports" style="display:none; flex-direction:column; gap:16px;">
+          <section id="filter-bar" class="panel" aria-label="Request filters"></section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div class="segmented" role="tablist" aria-label="Report charts">
+                <button id="vtab-borough" type="button" role="tab" aria-selected="true">Boroughs</button>
+                <button id="vtab-day" type="button" role="tab" aria-selected="false">Timeline</button>
+                <button id="vtab-heatmap" type="button" role="tab" aria-selected="false">Aging Heatmap</button>
+                <button id="vtab-problems" type="button" role="tab" aria-selected="false">Top 15 Problems</button>
+              </div>
+              <div class="header-actions" id="borough-controls">
+                <div id="norm-toggle" class="segmented" role="group" aria-label="Normalization">
+                  <button type="button" data-norm="absolute" aria-pressed="true">Abs</button>
+                  <button type="button" data-norm="per100k" aria-pressed="false">/100k</button>
+                  <button type="button" data-norm="perSqMi" aria-pressed="false">/sq mi</button>
+                </div>
+                <button id="compare-mode-btn" type="button" class="btn btn-sm" aria-pressed="false">Compare</button>
+              </div>
+              <div class="header-actions" id="day-controls" style="display:none;">
+                <div id="day-mode-toggle" class="segmented" role="group" aria-label="Timeline style">
+                  <button type="button" data-daymode="both" aria-pressed="true">Both</button>
+                  <button type="button" data-daymode="bars" aria-pressed="false">Bars</button>
+                  <button type="button" data-daymode="line" aria-pressed="false">Line</button>
+                </div>
               </div>
             </div>
-            <div class="header-actions" id="borough-controls">
-              <div id="norm-toggle" class="segmented" role="group" aria-label="Normalization">
-                <button type="button" data-norm="absolute" aria-pressed="true">Abs</button>
-                <button type="button" data-norm="per100k" aria-pressed="false">/100k</button>
-                <button type="button" data-norm="perSqMi" aria-pressed="false">/sq mi</button>
+            <div id="viz-host" class="chart-host"></div>
+          </section>
+
+          <section id="request-table-panel" class="panel" aria-label="Request Log">
+            <div class="panel-header">
+              <h2 class="panel-title">Request Log</h2>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span id="page-label" class="mono" style="font-size:12px; color:var(--text-secondary);"></span>
+                <button id="hdr-prev" type="button" class="btn btn-sm" aria-label="Previous page">&lt;</button>
+                <button id="hdr-next" type="button" class="btn btn-sm" aria-label="Next page">&gt;</button>
               </div>
-              <button id="compare-mode-btn" type="button" class="btn btn-sm" aria-pressed="false">Compare</button>
             </div>
-          </div>
-
-          <div class="panel-header" style="margin-bottom: 8px;">
-            <h2 class="panel-title" id="viz-card-title">Day Chart (Last 20 Days)</h2>
-            <span class="panel-subtitle" id="viz-card-sub">Click a bar or point to filter</span>
-          </div>
-          <div id="viz-host" class="chart-host"></div>
-        </article>
-
-        <article id="request-table-panel" class="panel" aria-label="Request Log">
-          <div class="panel-header">
-            <h2 class="panel-title">Request Log</h2>
-            <div class="header-actions">
-              <span id="page-label" class="mono" style="font-size:12px; color:var(--text-secondary);"></span>
-              <button id="hdr-prev" type="button" class="btn btn-sm" aria-label="Previous page">&lt;</button>
-              <button id="hdr-next" type="button" class="btn btn-sm" aria-label="Next page">&gt;</button>
-            </div>
-          </div>
-          <div id="request-table-host"></div>
-        </article>
-      </section>
-
-      <!-- Collapsible Anomaly Panel -->
-      <section id="anomaly-panel" class="panel" style="border-left: 3px solid var(--color-warning);" aria-label="Statistical Anomalies" hidden></section>
-    </main>
+            <div id="request-table-host"></div>
+          </section>
+        </div>
+      </main>
+    </div>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
