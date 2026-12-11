@@ -79,7 +79,7 @@ async function askGemini(prompt, ctx) {
   const key = getApiKey();
   if (!key) return generateLocalReply(prompt, ctx);
 
-  const model = sessionStorage.getItem("uvlens-gemini-model") || "gemini-2.0-flash";
+  const model = sessionStorage.getItem("uvlens-gemini-model") || "gemini-3.8-flash";
   const systemPrompt = `You are an NYC 311 Operations Analyst Copilot. Be concise, cite exact numbers from the context, and distinguish observation from hypothesis.\nContext JSON:\n${JSON.stringify(ctx)}`;
 
   const res = await fetch(
@@ -139,8 +139,9 @@ export function renderCopilotDrawer() {
         </label>
         <label>Model:
           <select id="copilot-model-sel" class="select-input" style="height:30px; margin-top:4px; width:100%;">
-            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-            <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
           </select>
         </label>
       </div>
@@ -177,7 +178,7 @@ export function renderCopilotDrawer() {
   if (showSettings) {
     const keyInput = drawer.querySelector("#copilot-key-input");
     const modelSel = drawer.querySelector("#copilot-model-sel");
-    try { modelSel.value = sessionStorage.getItem("uvlens-gemini-model") || "gemini-2.0-flash"; } catch { /* ignore */ }
+    try { modelSel.value = sessionStorage.getItem("uvlens-gemini-model") || "gemini-3.8-flash"; } catch { /* ignore */ }
     keyInput.addEventListener("change", () => setApiKey(keyInput.value.trim()));
     modelSel.addEventListener("change", () => {
       try { sessionStorage.setItem("uvlens-gemini-model", modelSel.value); } catch { /* ignore */ }
