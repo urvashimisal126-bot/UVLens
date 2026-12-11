@@ -132,6 +132,10 @@ export function renderRequestTable(container, visibleRows) {
         <td>${statusBadge}</td>
         <td class="mono">${timeCell}</td>
       `;
+      tr.style.cursor = "pointer";
+      tr.addEventListener("click", () => {
+        setUI({ highlightedId: highlightedId === r.id ? null : r.id });
+      });
       tbody.append(tr);
     }
   }

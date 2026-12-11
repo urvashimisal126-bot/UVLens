@@ -107,7 +107,8 @@ export function getFilteredRequests(customFilters = state.filters) {
     if (f.problem && row.problem !== f.problem) return false;
     if (probSub && !row.problem.toLowerCase().includes(probSub)) return false;
     if (f.status === "open" && !row.isOpen) return false;
-    if (f.status === "closed" && row.isOpen) return false;
+    else if (f.status === "closed" && row.isOpen) return false;
+    else if (f.status && f.status !== "open" && f.status !== "closed" && row.status.toLowerCase() !== f.status.toLowerCase()) return false;
     if (f.minAgeHours !== null) {
       const age = row.isOpen ? row.openAgeHours : row.elapsedHours;
       if (age === null || age < f.minAgeHours) return false;

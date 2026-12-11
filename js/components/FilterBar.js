@@ -73,7 +73,11 @@ export function renderFilterBar(container) {
       </select>
       <select id="filter-status" class="select-input" aria-label="Filter by status">
         <option value="">Status</option>
-        <option value="open">Open / Active</option>
+        <option value="open">All Open / Active</option>
+        <option value="Open">Open</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Assigned">Assigned</option>
+        <option value="Pending">Pending</option>
         <option value="closed">Closed</option>
       </select>
       <div class="nl-wrap">

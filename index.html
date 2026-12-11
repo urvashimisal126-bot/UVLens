@@ -142,6 +142,13 @@
               <button id="vtab-day" type="button" class="pill-tab" role="tab" aria-selected="true">Timeline</button>
               <button id="vtab-heatmap" type="button" class="pill-tab" role="tab" aria-selected="false">Aging</button>
             </div>
+            <div class="header-actions" id="day-controls" style="display:none;">
+              <div id="day-mode-toggle" class="segmented" role="group" aria-label="Timeline style">
+                <button type="button" data-daymode="both" aria-pressed="true">Both</button>
+                <button type="button" data-daymode="bars" aria-pressed="false">Bars</button>
+                <button type="button" data-daymode="line" aria-pressed="false">Line</button>
+              </div>
+            </div>
             <div class="header-actions" id="borough-controls">
               <div id="norm-toggle" class="segmented" role="group" aria-label="Normalization">
                 <button type="button" data-norm="absolute" aria-pressed="true">Abs</button>

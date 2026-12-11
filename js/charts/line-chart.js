@@ -7,6 +7,7 @@ import { formatNumber, formatShortDay } from "../utils/format.js";
  */
 export function renderDayHybridChart(target, entries, {
   activeDay = "",
+  mode = "both", // "both" | "bars" | "line"
   onSelect = null,
 } = {}) {
   if (!entries.length) {
@@ -80,7 +81,9 @@ export function renderDayHybridChart(target, entries, {
       });
     }
 
-    svg.append(bar);
+    if (mode !== "line") {
+      svg.append(bar);
+    }
 
     const labelStep = Math.max(1, Math.ceil(shown.length / 7));
     if (idx % labelStep === 0 || shown.length <= 7) {
@@ -90,24 +93,26 @@ export function renderDayHybridChart(target, entries, {
     }
   });
 
-  if (linePoints.length > 1) {
+  if (mode !== "bars" && linePoints.length > 1) {
     svg.append(svgEl("polyline", { points: linePoints.join(" "), class: "svg-day-line" }));
   }
 
-  shown.forEach(([day, count], idx) => {
-    const cx = left + idx * step + step / 2;
-    const y = floor - (plotH * count) / maxVal;
-    const dot = svgEl("circle", { cx, cy: y, r: 3.5, class: "svg-day-dot" });
-    dot.addEventListener("mousemove", ev => showTooltip(ev, `<strong>${day}</strong><br>${formatNumber(count)} requests`));
-    dot.addEventListener("mouseleave", hideTooltip);
-    if (onSelect) {
-      dot.addEventListener("click", () => {
-        hideTooltip();
-        onSelect(day);
-      });
-    }
-    svg.append(dot);
-  });
+  if (mode !== "bars") {
+    shown.forEach(([day, count], idx) => {
+      const cx = left + idx * step + step / 2;
+      const y = floor - (plotH * count) / maxVal;
+      const dot = svgEl("circle", { cx, cy: y, r: 3.5, class: "svg-day-dot" });
+      dot.addEventListener("mousemove", ev => showTooltip(ev, `<strong>${day}</strong><br>${formatNumber(count)} requests`));
+      dot.addEventListener("mouseleave", hideTooltip);
+      if (onSelect) {
+        dot.addEventListener("click", () => {
+          hideTooltip();
+          onSelect(day);
+        });
+      }
+      svg.append(dot);
+    });
+  }
 
   target.replaceChildren(svg);
 }

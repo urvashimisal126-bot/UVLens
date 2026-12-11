@@ -17,6 +17,7 @@ import { formatNumber } from "./utils/format.js";
 const byId = id => document.getElementById(id);
 let loadVersion = 0;
 let vizTab = "day"; // Default to Timeline ("Day Chart") as in reference screenshot
+let dayMode = "both"; // "both" | "bars" | "line"
 
 function showView(viewName) {
   const landing = byId("landing-view");
@@ -77,8 +78,20 @@ function renderAll(state) {
   byId("vtab-heatmap").setAttribute("aria-selected", String(vizTab === "heatmap"));
 
   const boroControls = byId("borough-controls");
+  const dayControls = byId("day-controls");
   if (boroControls) boroControls.style.display = vizTab === "borough" ? "flex" : "none";
+  if (dayControls) dayControls.style.display = vizTab === "day" ? "flex" : "none";
 
+  for (const btn of document.querySelectorAll("#day-mode-toggle button")) {
+    btn.setAttribute("aria-pressed", String(btn.dataset.daymode === dayMode));
+  }
+
+  for (const btn of document.querySelectorAll("#day-mode-toggle button")) {
+    btn.addEventListener("click", () => {
+      dayMode = btn.dataset.daymode;
+      renderAll(getState());
+    });
+  }
   for (const btn of document.querySelectorAll("#norm-toggle button")) {
     btn.setAttribute("aria-pressed", String(btn.dataset.norm === state.ui.normMode));
   }
@@ -98,7 +111,7 @@ function renderAll(state) {
   } else if (vizTab === "day") {
     vizTitle.textContent = "Day Chart (Last 20 Days)";
     vizSub.textContent = "Requests & daily trend · click to filter";
-    renderDayChart(vizHost, visible);
+    renderDayChart(vizHost, visible, dayMode);
   } else {
     vizTitle.textContent = "Aging Heatmap";
     vizSub.textContent = "Median open age (hours) by borough × problem";
@@ -183,6 +196,12 @@ function bindEvents() {
   byId("vtab-day").addEventListener("click", () => { vizTab = "day"; renderAll(getState()); });
   byId("vtab-heatmap").addEventListener("click", () => { vizTab = "heatmap"; renderAll(getState()); });
 
+  for (const btn of document.querySelectorAll("#day-mode-toggle button")) {
+    btn.addEventListener("click", () => {
+      dayMode = btn.dataset.daymode;
+      renderAll(getState());
+    });
+  }
   for (const btn of document.querySelectorAll("#norm-toggle button")) {
     btn.addEventListener("click", () => setUI({ normMode: btn.dataset.norm }));
   }
