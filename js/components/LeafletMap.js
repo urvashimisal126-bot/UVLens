@@ -50,7 +50,10 @@ function renderInspector(container, rows, boro, onFilterToReports) {
 
   container.innerHTML = `
     <div class="panel-header">
-      <h2 class="panel-title">📍 ${titleCase(boro)}</h2>
+      <h2 class="panel-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        ${titleCase(boro)}
+      </h2>
       <span class="pill ${overdue.length > 20 ? "pill-red" : "pill-green"}">● ${overdue.length > 20 ? "Elevated" : "Active"}</span>
     </div>
     <p class="panel-subtitle" style="margin-bottom:12px;">Live Borough Readings</p>

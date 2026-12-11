@@ -120,7 +120,7 @@ export function renderMorningBrief(container, visibleRows) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "insight-chip";
-    btn.innerHTML = `<span style="color:var(--color-primary); font-weight:700;">${chip.icon}</span><span>${chip.text}</span>`;
+    btn.innerHTML = `<span class="dot" style="background:var(--color-primary);"></span><span>${chip.text}</span>`;
     btn.addEventListener("click", chip.action);
     host.append(btn);
   }

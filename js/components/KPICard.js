@@ -77,10 +77,12 @@ export function renderKPIs(container, visibleRows) {
   container.innerHTML = `
     <article class="kpi-card">
       <div class="kpi-head">
-        <span class="kpi-icon" aria-hidden="true">▤</span>
-        <span>Total Requests</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Total Requests
+        </span>
       </div>
-      <div class="kpi-body-row">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px;">
         <div>
           <div class="kpi-value">${formatNumber(visibleRows.length)}</div>
           ${countDeltaHtml}
@@ -91,8 +93,10 @@ export function renderKPIs(container, visibleRows) {
 
     <article class="kpi-card">
       <div class="kpi-head">
-        <span class="kpi-icon" aria-hidden="true">◷</span>
-        <span>Avg Close Time</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Avg Close Time
+        </span>
       </div>
       <div>
         <div class="kpi-value">${formatHours(avgClose)}</div>
@@ -102,25 +106,29 @@ export function renderKPIs(container, visibleRows) {
 
     <article class="kpi-card">
       <div class="kpi-head">
-        <span class="kpi-icon" aria-hidden="true">▦</span>
-        <span>Oldest Open</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-warning)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Oldest Open
+        </span>
       </div>
       <div>
         <div class="kpi-value">${oldest ? formatAgeCompact(oldest.openAgeHours) : "—"}</div>
         ${oldest
-          ? `<button type="button" id="oldest-open-link" class="kpi-delta up" style="background:none;border:none;padding:0;cursor:pointer;text-decoration:underline;font-family:var(--font-mono);">(ID #${oldest.id})</button>`
+          ? `<button type="button" id="oldest-open-link" class="kpi-delta up" style="background:none;border:none;padding:0;cursor:pointer;text-decoration:underline;font-family:var(--font-mono);">ID #${oldest.id}</button>`
           : `<div class="kpi-delta muted">All cases closed</div>`}
       </div>
     </article>
 
     <article class="kpi-card">
       <div class="kpi-head">
-        <span class="kpi-icon" aria-hidden="true">◔</span>
-        <span>Open Rate</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+          Open Rate
+        </span>
       </div>
-      <div class="kpi-gauge-wrap">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div class="kpi-value">${visibleRows.length ? (openRate * 100).toFixed(1) + "%" : "—"}</div>
         ${buildSemiGauge(openRate)}
-        <span class="kpi-gauge-val">${visibleRows.length ? (openRate * 100).toFixed(1) + "%" : "—"}</span>
       </div>
     </article>
   `;

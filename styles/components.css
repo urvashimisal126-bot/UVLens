@@ -249,8 +249,31 @@
 
 .segmented button[aria-pressed="true"],
 .segmented button[aria-selected="true"] {
-  background: #0D3B4E;
-  color: #FFFFFF;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-1);
+}
+
+.map-wrap-rel {
+  position: relative;
+}
+
+.map-legend-float {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 400;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 6px 10px;
+  box-shadow: var(--shadow-2);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
 /* Leaflet Map Container */

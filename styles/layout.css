@@ -76,11 +76,14 @@ body {
 }
 
 .hs-hero {
-  background:
-    radial-gradient(circle at 75% 40%, rgba(8, 145, 178, 0.24), transparent 52%),
-    var(--hero-bg);
+  background-color: var(--hero-bg);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
   color: #FFFFFF;
-  padding: 56px 0 64px;
+  padding: 64px 0 72px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .hs-hero-inner {
@@ -261,6 +264,19 @@ body {
   background: var(--sidebar-active);
   color: #FFFFFF;
   font-weight: 600;
+  box-shadow: inset 3px 0 0 #2DD4BF;
+}
+
+.nav-item svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.nav-item.is-active svg {
+  opacity: 1;
+  color: #2DD4BF;
 }
 
 .sidebar-foot {
