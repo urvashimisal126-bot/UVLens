@@ -57,6 +57,9 @@ function setSection(sec) {
 
 function applyTheme(theme) {
   document.documentElement.setAttribute("data-theme", theme);
+  for (const el of document.querySelectorAll(".theme-label")) {
+    el.textContent = theme === "dark" ? "Day" : "Night";
+  }
   try { localStorage.setItem("uvlens-theme", theme); } catch { /* ignore */ }
 }
 
@@ -290,11 +293,13 @@ function bindEvents() {
     });
   }
 
-  byId("sidebar-theme-btn")?.addEventListener("click", () => {
+  const toggleTheme = () => {
     const next = getState().ui.theme === "dark" ? "light" : "dark";
     setUI({ theme: next });
     applyTheme(next);
-  });
+  };
+  byId("landing-theme-btn")?.addEventListener("click", toggleTheme);
+  byId("dash-theme-btn")?.addEventListener("click", toggleTheme);
 
   byId("mobile-menu-btn")?.addEventListener("click", () => {
     byId("sidebar").classList.toggle("open");

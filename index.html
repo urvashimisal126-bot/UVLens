@@ -36,6 +36,10 @@
         </div>
         <div style="display:flex; align-items:center; gap:10px;">
           <span class="pill pill-green" id="lstat-pill">● 8,000 ROWS</span>
+          <button id="landing-theme-btn" type="button" class="btn btn-sm" aria-label="Toggle day or night mode" title="Toggle Day / Night">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/></svg>
+            <span class="theme-label">Night</span>
+          </button>
           <button id="landing-launch-top" type="button" class="btn btn-primary btn-sm">Open Dashboard</button>
         </div>
       </div>
@@ -185,14 +189,6 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
             AI Copilot (⌘K)
           </button>
-          <button type="button" class="nav-item" id="sidebar-theme-btn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/></svg>
-            Dark / Light
-          </button>
-          <button type="button" class="nav-item" data-action="landing">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-            Landing Page
-          </button>
         </nav>
       </div>
       <div class="sidebar-foot">
@@ -219,6 +215,10 @@
             <input id="upload" type="file" accept=".csv,text/csv" aria-label="Open CSV file">
           </label>
           <button id="export-csv" type="button" class="btn btn-sm btn-primary">Export CSV</button>
+          <button id="dash-theme-btn" type="button" class="btn btn-sm" aria-label="Toggle day or night mode" title="Toggle Day / Night">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/></svg>
+            <span class="theme-label">Night</span>
+          </button>
           <div class="avatar-circle" title="Operations Analyst">OA</div>
         </div>
       </header>
