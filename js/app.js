@@ -334,6 +334,10 @@ function bindEvents() {
 
   byId("export-csv")?.addEventListener("click", () => exportFilteredCSV(getFilteredRequests()));
 
+  window.addEventListener("uvlens:navigate", ev => {
+    if (ev.detail) setSection(ev.detail);
+  });
+
   window.addEventListener("keydown", ev => {
     const mod = ev.ctrlKey || ev.metaKey;
     if (ev.key === "Escape") {

@@ -43,7 +43,7 @@ function computeBrief(rows) {
         text: `${bLabel} ${best.problem} (+${Math.round(best.pct)}%)`,
         action: () => {
           setFilters({ borough: best.borough, problem: best.problem, status: "", minAgeHours: null, day: "" });
-          document.getElementById("request-table-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          window.dispatchEvent(new CustomEvent("uvlens:navigate", { detail: "reports" }));
         },
       });
     }
@@ -67,7 +67,7 @@ function computeBrief(rows) {
       action: () => {
         setFilters({ borough: topBoro, status: "open", minAgeHours: 48, problem: "", day: "" });
         setUI({ sortField: "createdStamp", sortDirection: "asc" });
-        document.getElementById("request-table-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.dispatchEvent(new CustomEvent("uvlens:navigate", { detail: "reports" }));
       },
     });
   }
@@ -87,7 +87,7 @@ function computeBrief(rows) {
       text: `${topCluster[1]}× ${prob} in ${titleCase(boro)} (${day.slice(5)})`,
       action: () => {
         setFilters({ borough: boro, problem: prob, day, status: "", minAgeHours: null });
-        document.getElementById("request-table-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.dispatchEvent(new CustomEvent("uvlens:navigate", { detail: "reports" }));
       },
     });
   }

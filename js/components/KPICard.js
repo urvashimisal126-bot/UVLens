@@ -138,7 +138,7 @@ export function renderKPIs(container, visibleRows) {
     oldestBtn.addEventListener("click", () => {
       setFilters({ status: "open" });
       setUI({ sortField: "createdStamp", sortDirection: "asc", page: 0, highlightedId: oldest.id });
-      document.getElementById("request-table-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.dispatchEvent(new CustomEvent("uvlens:navigate", { detail: "reports" }));
     });
   }
 }
