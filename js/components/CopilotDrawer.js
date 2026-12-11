@@ -5,9 +5,20 @@ import { formatAgeCompact, formatHours, formatNumber, titleCase } from "../utils
 const messages = [];
 let showSettings = false;
 let isSending = false;
+let localConfigKey = "";
+
+import("../config.local.js")
+  .then(mod => {
+    if (mod?.LOCAL_GEMINI_KEY) localConfigKey = mod.LOCAL_GEMINI_KEY;
+  })
+  .catch(() => {});
 
 function getApiKey() {
-  try { return sessionStorage.getItem("uvlens-gemini-key") || ""; } catch { return ""; }
+  try {
+    return sessionStorage.getItem("uvlens-gemini-key") || localConfigKey || "";
+  } catch {
+    return localConfigKey || "";
+  }
 }
 
 function setApiKey(key) {
@@ -182,7 +193,11 @@ export function renderCopilotDrawer() {
       const reply = await askGemini(text, ctx);
       messages.push({ role: "assistant", text: reply });
     } catch (err) {
-      messages.push({ role: "assistant", text: `Error: ${err.message}` });
+      const fallback = generateLocalReply(text, ctx);
+      messages.push({
+        role: "assistant",
+        text: `${fallback}\n\n[Note: Live Gemini API call returned "${err.message}". Using local dataset analysis.]`,
+      });
     } finally {
       isSending = false;
       renderCopilotDrawer();
