@@ -133,8 +133,19 @@ export function renderRequestTable(container, visibleRows) {
         <td class="mono">${timeCell}</td>
       `;
       tr.style.cursor = "pointer";
+      tr.title = "Click to highlight & copy Request ID";
       tr.addEventListener("click", () => {
         setUI({ highlightedId: highlightedId === r.id ? null : r.id });
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(r.id).catch(() => {});
+        }
+        const toast = document.getElementById("toast");
+        if (toast) {
+          toast.textContent = `Copied Request #${r.id}`;
+          toast.classList.add("visible");
+          clearTimeout(toast._timer);
+          toast._timer = setTimeout(() => toast.classList.remove("visible"), 1800);
+        }
       });
       tbody.append(tr);
     }
