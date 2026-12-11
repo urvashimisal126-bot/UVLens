@@ -34,7 +34,7 @@ function getTileUrl() {
   const isDark = getState().ui.theme === "dark";
   return isDark
     ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-    : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+    : "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 }
 
 function renderInspector(container, rows, boro, onFilterToReports) {
